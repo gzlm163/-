@@ -142,8 +142,16 @@ namespace WpfApp1209afvd
             double f1 = targetFunction(x1);
             double f2 = targetFunction(x2);
 
+            if (double.IsNaN(f1) || double.IsInfinity(f1) || double.IsNaN(f2) || double.IsInfinity(f2))
+            {
+                throw new Exception("Разрыв");
+            }
+
             while (Math.Abs(right - left) > accuracy)
             {
+                if (Math.Abs(f1) < 1e-12) return x1;
+                if (Math.Abs(f2) < 1e-12) return x2;
+
                 if (f1 < f2)
                 {
                     right = x2;
@@ -159,6 +167,16 @@ namespace WpfApp1209afvd
                     f1 = f2;
                     x2 = right - alpha * (right - left);
                     f2 = targetFunction(x2);
+                }
+
+                if (double.IsNaN(f1) || double.IsInfinity(f1) || double.IsNaN(f2) || double.IsInfinity(f2))
+                {
+                    throw new Exception("Разрыв");
+                }
+
+                if (Math.Abs(f1 - f2) > 10000)
+                {
+                    throw new Exception("Разрыв");
                 }
             }
 
@@ -323,25 +341,33 @@ namespace WpfApp1209afvd
             if (!ValidateInputs(out Func<double, double> function, out double leftBoundary, out double rightBoundary, out double accuracy)) return;
 
             bool isMax = RadioMax.IsChecked == true;
+            string typeName = isMax ? "максимумов" : "минимумов";
 
-            var intervals = FindAllIsolationIntervals(function, leftBoundary, rightBoundary, isMax);
-
-            if (intervals.Count == 0)
+            try
             {
-                string type = isMax ? "максимумов" : "минимумов";
-                TextBoxResult.Text = $"На отрезке нет {type}";
-                DrawPlot(function, leftBoundary, rightBoundary, null, "");
-                return;
+                var intervals = FindAllIsolationIntervals(function, leftBoundary, rightBoundary, isMax);
+
+                if (intervals.Count == 0)
+                {
+                    TextBoxResult.Text = $"На отрезке нет {typeName}";
+                    DrawPlot(function, leftBoundary, rightBoundary, null, "");
+                    return;
+                }
+
+                var targetInterval = intervals[0];
+
+                double extremumX = GoldenSectionSearch(function, targetInterval.left, targetInterval.right, accuracy, isMax);
+                double extremumY = function(extremumX);
+
+                string resultType = isMax ? "Максимум" : "Минимум";
+                TextBoxResult.Text = $"{resultType}:\r\nx = {extremumX:F6}\r\ny = {extremumY:F6}";
+                DrawPlot(function, leftBoundary, rightBoundary, extremumX, resultType);
             }
-
-            var targetInterval = intervals[0];
-
-            double extremumX = GoldenSectionSearch(function, targetInterval.left, targetInterval.right, accuracy, isMax);
-            double extremumY = function(extremumX);
-
-            string resultType = isMax ? "Максимум" : "Минимум";
-            TextBoxResult.Text = $"{resultType}:\r\nx = {extremumX:F6}\r\ny = {extremumY:F6}";
-            DrawPlot(function, leftBoundary, rightBoundary, extremumX, resultType);
+            catch
+            {
+                TextBoxResult.Text = $"На отрезке нет {typeName}";
+                DrawPlot(function, leftBoundary, rightBoundary, null, "");
+            }
         }
 
         private void ButtonFindRoot_Click(object sender, RoutedEventArgs e)
@@ -369,20 +395,24 @@ namespace WpfApp1209afvd
 
                 if (signChanged || nearZero)
                 {
-                    foundRoot = FindRoot(function, currentLeft, currentRight, accuracy);
-
-                    double rootValue = function(foundRoot);
-                    if (Math.Abs(rootValue) < accuracy)
+                    try
                     {
-                        rootFound = true;
-                        break;
+                        foundRoot = FindRoot(function, currentLeft, currentRight, accuracy);
+
+                        double rootValue = function(foundRoot);
+                        if (Math.Abs(rootValue) < accuracy)
+                        {
+                            rootFound = true;
+                            break;
+                        }
                     }
+                    catch { }
                 }
             }
 
             if (!rootFound)
             {
-                TextBoxResult.Text = "Корень не найден (функция не пересекает ноль)";
+                TextBoxResult.Text = "Корней не найдено";
                 DrawPlot(function, leftBoundary, rightBoundary, null, "");
                 return;
             }

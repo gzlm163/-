@@ -113,6 +113,8 @@ namespace WpfApp1209afvd
             error = null;
             stepsPoints.Clear();
 
+            stepsPoints.Add(startX);
+
             double currentX = startX;
 
             for (int iter = 0; iter < 1000; iter++)
@@ -120,7 +122,7 @@ namespace WpfApp1209afvd
                 double f1 = FirstDerivative(function, currentX);
                 double f2 = SecondDerivative(function, currentX);
 
-                if (Math.Abs(f2) < 1e-10)
+                if (Math.Abs(f2) < 1e-8)
                 {
                     error = "На отрезке нет минимума";
                     return false;
@@ -138,8 +140,18 @@ namespace WpfApp1209afvd
 
                 if (Math.Abs(nextX - currentX) < accuracy)
                 {
-                    minX = nextX;
-                    return true;
+                    double finalSecondDerivative = SecondDerivative(function, nextX);
+
+                    if (finalSecondDerivative > 0.01)
+                    {
+                        minX = nextX;
+                        return true;
+                    }
+                    else
+                    {
+                        error = "На отрезке нет минимума";
+                        return false;
+                    }
                 }
 
                 currentX = nextX;
@@ -154,18 +166,38 @@ namespace WpfApp1209afvd
             animationTimer.Stop();
             if (!ValidateInputs(out var function, out var a, out var b, out var accuracy)) return;
 
-            if (TryNewtonMethod(function, a, b, (a + b) / 2, accuracy, out double minX, out string error))
+            double startX = (a + b) / 2;
+            double step = (b - a) / 100.0;
+            double scanX = a;
+            double prevY = function(scanX);
+            double currY = function(scanX + step);
+
+            while (scanX + step < b)
+            {
+                double nextY = function(scanX + step * 2);
+                if (currY < prevY && currY < nextY)
+                {
+                    startX = scanX + step;
+                    break;
+                }
+                prevY = currY;
+                currY = nextY;
+                scanX += step;
+            }
+
+            if (TryNewtonMethod(function, a, b, startX, accuracy, out double minX, out string error))
             {
                 TextBoxResult.Text = $"Минимум найден:\r\nx = {minX:F6}\r\ny = {function(minX):F6}";
-                DrawPlot(function, a, b);
+                DrawPlot(function, a, b, true);
             }
             else
             {
                 TextBoxResult.Text = error;
+                DrawPlot(function, a, b, false);
             }
         }
 
-        private void DrawPlot(Func<double, double> function, double left, double right)
+        private void DrawPlot(Func<double, double> function, double left, double right, bool isMinimumFound)
         {
             PlotCanvas.Children.Clear();
 
@@ -282,15 +314,26 @@ namespace WpfApp1209afvd
             }
             if (functionLine.Points.Count > 0) PlotCanvas.Children.Add(functionLine);
 
-            foreach (double stepXPoint in stepsPoints)
+            for (int i = 0; i < stepsPoints.Count; i++)
             {
+                double stepXPoint = stepsPoints[i];
                 double yVal = function(stepXPoint);
                 if (double.IsNaN(yVal) || double.IsInfinity(yVal) || Math.Abs(yVal) > 1e6) continue;
 
-                Ellipse marker = new Ellipse { Width = 8, Height = 8, Fill = new SolidColorBrush(Color.FromRgb(0xC7, 0x15, 0x85)) };
-                Canvas.SetLeft(marker, mapToCanvasX(stepXPoint) - 4);
-                Canvas.SetTop(marker, mapToCanvasY(yVal) - 4);
-                PlotCanvas.Children.Add(marker);
+                if (i == stepsPoints.Count - 1 && isMinimumFound)
+                {
+                    Ellipse finalMarker = new Ellipse { Width = 8, Height = 8, Fill = Brushes.Black };
+                    Canvas.SetLeft(finalMarker, mapToCanvasX(stepXPoint) - 4);
+                    Canvas.SetTop(finalMarker, mapToCanvasY(yVal) - 4);
+                    PlotCanvas.Children.Add(finalMarker);
+                }
+                else
+                {
+                    Ellipse stepMarker = new Ellipse { Width = 8, Height = 8, Fill = new SolidColorBrush(Color.FromRgb(0xE9, 0x1E, 0x63)) };
+                    Canvas.SetLeft(stepMarker, mapToCanvasX(stepXPoint) - 4);
+                    Canvas.SetTop(stepMarker, mapToCanvasY(yVal) - 4);
+                    PlotCanvas.Children.Add(stepMarker);
+                }
             }
         }
 
@@ -313,7 +356,7 @@ namespace WpfApp1209afvd
         {
             if (!ValidateInputs(out var function, out var a, out var b, out _)) return;
             stepsPoints.Clear();
-            DrawPlot(function, a, b);
+            DrawPlot(function, a, b, false);
         }
 
         private bool ValidateInputs(out Func<double, double> function, out double a, out double b, out double accuracy)

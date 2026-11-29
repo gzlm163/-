@@ -10,23 +10,14 @@
 
     <Grid>
         <Button Content="1" 
-                Width="200" 
-                Height="60" 
-                Foreground="Black" 
-                FontSize="24" 
-                FontWeight="Bold"
-                BorderBrush="Black"
-                BorderThickness="4"
+                Width="200" Height="60" 
+                Foreground="Black" FontSize="24" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="4"
                 Click="Lab1Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" 
-                            Background="#FF1493" 
-                            BorderBrush="Black" 
-                            BorderThickness="4" 
-                            CornerRadius="30">
-                        <ContentPresenter HorizontalAlignment="Center" 
-                                          VerticalAlignment="Center"/>
+                    <Border x:Name="border" Background="#FF1493" BorderBrush="Black" BorderThickness="4" CornerRadius="30">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -38,26 +29,15 @@
         </Button>
 
         <Button Content="2" 
-                Width="90" 
-                Height="90" 
-                Foreground="Black" 
-                FontSize="24" 
-                FontWeight="Bold"
-                BorderBrush="Black"
-                BorderThickness="4"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Bottom"
-                Margin="40,0,0,40"
+                Width="90" Height="90" 
+                Foreground="Black" FontSize="24" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="4"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="40,0,0,40"
                 Click="Lab2Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" 
-                            Background="#FFDF0062" 
-                            BorderBrush="Black" 
-                            BorderThickness="4" 
-                            CornerRadius="45">
-                        <ContentPresenter HorizontalAlignment="Center" 
-                                          VerticalAlignment="Center"/>
+                    <Border x:Name="border" Background="#FFDF0062" BorderBrush="Black" BorderThickness="4" CornerRadius="45">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -69,25 +49,15 @@
         </Button>
 
         <Button Content="3" 
-                Width="60" 
-                Height="120" 
-                Foreground="Black" 
-                FontSize="24" 
-                FontWeight="Bold"
-                BorderBrush="Black"
-                BorderThickness="4"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Top"
-                Margin="0,30,50,0"
+                Width="60" Height="120" 
+                Foreground="Black" FontSize="24" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="4"
+                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,30,50,0"
                 Click="Lab3Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" 
-                            Background="#9575CD" 
-                            BorderBrush="Black" 
-                            BorderThickness="4">
-                        <ContentPresenter HorizontalAlignment="Center" 
-                                          VerticalAlignment="Center"/>
+                    <Border x:Name="border" Background="#9575CD" BorderBrush="Black" BorderThickness="4">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -99,30 +69,48 @@
         </Button>
 
         <Button Content="4" 
-                Width="120" 
-                Height="50" 
-                Foreground="Black" 
-                FontSize="24" 
-                FontWeight="Bold"
-                BorderBrush="Black"
-                BorderThickness="4"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                Margin="40,40,0,0"
+                Width="60" Height="120" 
+                Foreground="Black" FontSize="24" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="4"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,50,30"
                 Click="Lab4Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" 
-                            Background="#FF8FAB" 
-                            BorderBrush="Black" 
-                            BorderThickness="4" 
-                            CornerRadius="25">
-                        <ContentPresenter HorizontalAlignment="Center" 
-                                          VerticalAlignment="Center"/>
+                    <Border x:Name="border" Background="#FF8FAB" BorderBrush="Black" BorderThickness="4" CornerRadius="30">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="border" Property="Background" Value="#FF5E80"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
+
+        <Button Content="5" 
+                Width="80" Height="80" 
+                Foreground="Black" FontSize="24" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="4"
+                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40,40,0,0"
+                Click="Lab5Button_Click">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="border" 
+                                Background="#CE93D8" 
+                                BorderBrush="Black" 
+                                BorderThickness="4"
+                                RenderTransformOrigin="0.5,0.5">
+                            <Border.RenderTransform>
+                                <RotateTransform Angle="45"/>
+                            </Border.RenderTransform>
+                        </Border>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#BA68C8"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

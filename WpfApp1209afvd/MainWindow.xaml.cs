@@ -32,5 +32,11 @@ namespace WpfApp1209afvd
             Lab4Window lab4 = new Lab4Window();
             lab4.Show();
         }
+
+        private void Lab5Button_Click(object sender, RoutedEventArgs e)
+        {
+            Lab5Window lab5 = new Lab5Window();
+            lab5.Show();
+        }
     }
 }
