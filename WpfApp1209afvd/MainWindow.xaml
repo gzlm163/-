@@ -9,14 +9,20 @@
         Background="#FF85C1">
 
     <Grid>
-        <Button Content="1" 
-                Width="200" Height="60" 
-                Foreground="Black" FontSize="24" FontWeight="Bold"
+
+        <Button Width="170" Height="65"
+                Foreground="Black" FontSize="17" FontWeight="Bold"
                 BorderBrush="Black" BorderThickness="4"
+                HorizontalAlignment="Left" VerticalAlignment="Top"
+                Margin="260,35,0,0"
                 Click="Lab1Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" Background="#FF1493" BorderBrush="Black" BorderThickness="4" CornerRadius="30">
+                    <Border x:Name="border"
+                            Background="#FF1493"
+                            BorderBrush="Black"
+                            BorderThickness="4"
+                            CornerRadius="30">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -26,17 +32,22 @@
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
+            <TextBlock Text="Сортировки" TextWrapping="Wrap" TextAlignment="Center"/>
         </Button>
 
-        <Button Content="2" 
-                Width="90" Height="90" 
-                Foreground="Black" FontSize="24" FontWeight="Bold"
+        <Button Width="125" Height="75"
+                Foreground="Black" FontSize="15" FontWeight="Bold"
                 BorderBrush="Black" BorderThickness="4"
-                HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="40,0,0,40"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Margin="39,0,0,323"
                 Click="Lab2Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" Background="#FFDF0062" BorderBrush="Black" BorderThickness="4" CornerRadius="45">
+                    <Border x:Name="border"
+                            Background="#FFDF0062"
+                            BorderBrush="Black"
+                            BorderThickness="4"
+                            CornerRadius="45">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -46,17 +57,21 @@
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
+            <TextBlock Text="Метод дихотомии" TextWrapping="Wrap" TextAlignment="Center"/>
         </Button>
 
-        <Button Content="3" 
-                Width="60" Height="120" 
-                Foreground="Black" FontSize="24" FontWeight="Bold"
+        <Button Width="130" Height="100"
+                Foreground="Black" FontSize="15" FontWeight="Bold"
                 BorderBrush="Black" BorderThickness="4"
-                HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,30,50,0"
+                HorizontalAlignment="Right" VerticalAlignment="Top"
+                Margin="0,40,80,0"
                 Click="Lab3Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" Background="#9575CD" BorderBrush="Black" BorderThickness="4">
+                    <Border x:Name="border"
+                            Background="#9575CD"
+                            BorderBrush="Black"
+                            BorderThickness="4">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -66,40 +81,46 @@
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
+            <TextBlock Text="Метод золотого сечения" TextWrapping="Wrap" TextAlignment="Center"/>
         </Button>
 
-        <Button Content="4" 
-                Width="60" Height="120" 
-                Foreground="Black" FontSize="24" FontWeight="Bold"
+        <Button Width="135" Height="105"
+                Foreground="Black" FontSize="16" FontWeight="Bold"
                 BorderBrush="Black" BorderThickness="4"
-                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,50,30"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                Margin="0,0,112,138"
                 Click="Lab4Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border" Background="#FF8FAB" BorderBrush="Black" BorderThickness="4" CornerRadius="30">
+                    <Border x:Name="border"
+                            Background="#FF8FAB"
+                            BorderBrush="Black"
+                            BorderThickness="4"
+                            CornerRadius="30">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#FF5E80"/>
+                            <Setter TargetName="border" Property="Background" Value="#D85F7D"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
+            <TextBlock Text="Метод Ньютона" TextWrapping="Wrap" TextAlignment="Center"/>
         </Button>
 
-        <Button Content="5" 
-                Width="80" Height="80" 
-                Foreground="Black" FontSize="24" FontWeight="Bold"
+        <Button Width="140" Height="110"
+                Foreground="Black" FontSize="14" FontWeight="Bold"
                 BorderBrush="Black" BorderThickness="4"
-                HorizontalAlignment="Left" VerticalAlignment="Top" Margin="40,40,0,0"
+                HorizontalAlignment="Left" VerticalAlignment="Center"
+                Margin="75,0,0,0"
                 Click="Lab5Button_Click">
             <Button.Template>
                 <ControlTemplate TargetType="Button">
                     <Grid>
-                        <Border x:Name="border" 
-                                Background="#CE93D8" 
-                                BorderBrush="Black" 
+                        <Border x:Name="border"
+                                Background="#CE93D8"
+                                BorderBrush="Black"
                                 BorderThickness="4"
                                 RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform>
@@ -110,11 +131,100 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="border" Property="Background" Value="#BA68C8"/>
+                            <Setter TargetName="border" Property="Background" Value="#A85DB8"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Button.Template>
+            <TextBlock Text="Вычисление определенного интеграла" TextWrapping="Wrap" TextAlignment="Center"/>
         </Button>
+
+        <Button Width="76" Height="100"
+                Foreground="Black" FontSize="13" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="4"
+                HorizontalAlignment="Center" VerticalAlignment="Top"
+                Margin="0,284,0,0"
+                Click="Lab6Button_Click" Background="#FFE89595">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="border"
+                            Background="#FFCF508C"
+                            BorderBrush="Black"
+                            BorderThickness="4"
+                            CornerRadius="5">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="border" Property="Background" Value="#A93D70"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+            <TextBlock Text="Метод наименьших квадратов" TextWrapping="Wrap" TextAlignment="Center"/>
+        </Button>
+
+        <Button Width="145" Height="95"
+                Foreground="Black" FontSize="14" FontWeight="Bold"
+                BorderBrush="Black" BorderThickness="0"
+                Background="Transparent"
+                HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                Margin="145,0,0,31"
+                Click="Lab7Button_Click">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Path x:Name="heart"
+                              Data="M50,88 C43,81 5,53 5,28 C5,2 38,-5 50,19 C62,-5 95,2 95,28 C95,53 57,81 50,88 Z"
+                              Stretch="Fill"
+                              Fill="#FFF156D7"
+                              Stroke="Black"
+                              StrokeThickness="4"
+                              StrokeLineJoin="Round"/>
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="heart" Property="Fill" Value="#C83FAE"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+            <TextBlock Text="Методы решения СЛАУ" TextWrapping="Wrap" TextAlignment="Center"/>
+        </Button>
+
+        <Button Width="190" Height="95"
+        Foreground="Black" FontSize="13" FontWeight="Bold"
+        BorderBrush="Black" BorderThickness="0"
+        Background="Transparent"
+        HorizontalAlignment="Center" VerticalAlignment="Top"
+        Margin="0,155,0,0"
+        Click="Lab8Button_Click">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Path x:Name="hexagon"
+                      Data="M20,5 L180,5 L195,47.5 L180,90 L20,90 L5,47.5 Z"
+                      Stretch="Fill"
+                      Fill="#FFEB6D7B"
+                      Stroke="Black"
+                      StrokeThickness="4"
+                      StrokeLineJoin="Round"/>
+                        <ContentPresenter HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="hexagon" Property="Fill" Value="#C94B5B"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+            <TextBlock Text="Метод покоординатного спуска"
+               TextWrapping="Wrap"
+               TextAlignment="Center"/>
+        </Button>
+
     </Grid>
 </Window>

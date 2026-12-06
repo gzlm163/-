@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿
+using System.Windows;
 
 namespace WpfApp1209afvd
 {
@@ -37,6 +38,24 @@ namespace WpfApp1209afvd
         {
             Lab5Window lab5 = new Lab5Window();
             lab5.Show();
+        }
+
+        private void Lab6Button_Click(object sender, RoutedEventArgs e)
+        {
+            Lab6Window lab6 = new Lab6Window();
+            lab6.Show();
+        }
+
+        private void Lab7Button_Click(object sender, RoutedEventArgs e)
+        {
+            Lab7Window lab7 = new Lab7Window();
+            lab7.Show();
+        }
+
+        private void Lab8Button_Click(object sender, RoutedEventArgs e)
+        {
+            Lab8Window lab8 = new Lab8Window();
+            lab8.Show();
         }
     }
 }

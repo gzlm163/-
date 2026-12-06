@@ -660,7 +660,13 @@ namespace WpfApp1209afvd
             Func<double, double> mapY,
             double zeroY)
         {
+            if (n <= 0)
+                return;
+
             double h = (b - a) / n;
+            double screenZero = mapY(zeroY);
+            Brush fillBrush = new SolidColorBrush(Color.FromArgb(65, 150, 80, 190));
+            Brush strokeBrush = Brushes.MediumPurple;
 
             for (int i = 0; i < n; i++)
             {
@@ -677,19 +683,18 @@ namespace WpfApp1209afvd
 
                 double y = function(sampleX);
                 double screenY = mapY(y);
-                double screenZero = mapY(zeroY);
 
-                Rectangle rectangle = new Rectangle
+                Polygon rectangle = new Polygon
                 {
-                    Width = Math.Max(1, mapX(x2) - mapX(x1)),
-                    Height = Math.Max(1, Math.Abs(screenZero - screenY)),
-                    Fill = new SolidColorBrush(Color.FromArgb(65, 150, 80, 190)),
-                    Stroke = Brushes.MediumPurple,
-                    StrokeThickness = 0.7
+                    Fill = fillBrush,
+                    Stroke = strokeBrush,
+                    StrokeThickness = 1.2
                 };
 
-                Canvas.SetLeft(rectangle, mapX(x1));
-                Canvas.SetTop(rectangle, Math.Min(screenY, screenZero));
+                rectangle.Points.Add(new Point(mapX(x1), screenZero));
+                rectangle.Points.Add(new Point(mapX(x1), screenY));
+                rectangle.Points.Add(new Point(mapX(x2), screenY));
+                rectangle.Points.Add(new Point(mapX(x2), screenZero));
 
                 PlotCanvas.Children.Add(rectangle);
             }

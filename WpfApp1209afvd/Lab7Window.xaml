@@ -1,0 +1,509 @@
+﻿<Window x:Class="WpfApp1209afvd.Lab7Window"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Решение системы линейных уравнений"
+        Height="800"
+        Width="1200"
+        MinHeight="650"
+        MinWidth="950"
+        Background="#FF7D286F"
+        FontFamily="Segoe UI"
+        FontWeight="SemiBold"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+
+        <Style x:Key="PinkTextBox" TargetType="{x:Type TextBox}">
+            <Setter Property="Foreground" Value="#FF35102F"/>
+            <Setter Property="Background" Value="#FFFFF0FA"/>
+            <Setter Property="BorderBrush" Value="#FF9D3B91"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="CaretBrush" Value="#FF35102F"/>
+            <Setter Property="SelectionBrush" Value="#FFC83FAE"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="InputBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="6,2"
+                                          Background="Transparent"
+                                          VerticalAlignment="Center"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="#FF6E1D65"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="#FF6E1D65"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="InputBorder" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PinkButton" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="#FFF156D7"/>
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="BorderBrush" Value="Black"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="9,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="7"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#FFC83FAE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#FF8F287B"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TopActionMenu" TargetType="{x:Type MenuItem}">
+            <Setter Property="Foreground" Value="Black"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type MenuItem}">
+                        <Grid>
+                            <Border x:Name="MenuBorder"
+                                    Background="#FFF156D7"
+                                    BorderBrush="Black"
+                                    BorderThickness="2"
+                                    CornerRadius="7"
+                                    Padding="16,8"
+                                    Margin="3">
+                                <ContentPresenter ContentSource="Header"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+
+                            <Popup x:Name="PART_Popup"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Placement="Bottom"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+                                <Border Background="#FFE6A6D8"
+                                        BorderBrush="Black"
+                                        BorderThickness="2"
+                                        CornerRadius="7"
+                                        Padding="4">
+                                    <ScrollViewer CanContentScroll="True">
+                                        <ItemsPresenter/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="MenuBorder" Property="Background" Value="#FFC83FAE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="MenuBorder" Property="Background" Value="#FFC83FAE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ActionMenuItem" TargetType="{x:Type MenuItem}">
+            <Setter Property="Foreground" Value="#FF35102F"/>
+            <Setter Property="Background" Value="#FFE6A6D8"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type MenuItem}">
+                        <Border x:Name="SubMenuBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SubMenuBorder" Property="Background" Value="#FFC83FAE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="SubMenuBorder" Property="Background" Value="#FFC83FAE"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PinkRadio" TargetType="{x:Type RadioButton}">
+            <Setter Property="Foreground" Value="#FF35102F"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="20" Height="20" Margin="0,0,8,0">
+                                <Ellipse Fill="#FFFFF0FA" Stroke="#FF35102F" StrokeThickness="1.5"/>
+                                <Ellipse x:Name="RadioDot"
+                                         Width="10"
+                                         Height="10"
+                                         Fill="#FF9D278D"
+                                         Visibility="Collapsed"/>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="RadioDot" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#FF7D286F"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PinkCheck" TargetType="{x:Type CheckBox}">
+            <Setter Property="Foreground" Value="#FF35102F"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Grid Width="19" Height="19" Margin="0,0,8,0">
+                                <Border x:Name="CheckBorder"
+                                        Background="#FFFFF0FA"
+                                        BorderBrush="#FF35102F"
+                                        BorderThickness="1.5"
+                                        CornerRadius="4"/>
+                                <Path x:Name="CheckMark"
+                                      Data="M 3,9 L 7,13 L 15,4"
+                                      Stroke="#FF9D278D"
+                                      StrokeThickness="2.5"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed"/>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CheckBorder" Property="Background" Value="#FFF1C8E9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PinkDataGridHeader" TargetType="{x:Type DataGridColumnHeader}">
+            <Setter Property="Background" Value="#FFD65BBE"/>
+            <Setter Property="Foreground" Value="#FF260D24"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderBrush" Value="#FF6E1D65"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="PinkDataGridCell" TargetType="{x:Type DataGridCell}">
+            <Setter Property="Background" Value="#FFFFF0FA"/>
+            <Setter Property="Foreground" Value="#FF35102F"/>
+            <Setter Property="BorderBrush" Value="#FFD99ACD"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="5"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#FFE3A0D4"/>
+                    <Setter Property="Foreground" Value="#FF260D24"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PinkDataGrid" TargetType="{x:Type DataGrid}">
+            <Setter Property="Background" Value="#FFFFF0FA"/>
+            <Setter Property="Foreground" Value="#FF35102F"/>
+            <Setter Property="BorderBrush" Value="#FF6E1D65"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="RowBackground" Value="#FFFFF0FA"/>
+            <Setter Property="AlternatingRowBackground" Value="#FFF1D4EC"/>
+            <Setter Property="GridLinesVisibility" Value="All"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="ColumnHeaderStyle" Value="{StaticResource PinkDataGridHeader}"/>
+            <Setter Property="CellStyle" Value="{StaticResource PinkDataGridCell}"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+            <Setter Property="CanUserAddRows" Value="False"/>
+            <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="AutoGenerateColumns" Value="False"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <Style x:Key="PanelBorder" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="#FFE6A6D8"/>
+            <Setter Property="BorderBrush" Value="#FF35102F"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10"/>
+        </Style>
+
+    </Window.Resources>
+
+    <DockPanel Background="#FF9D3B91">
+
+        <Menu DockPanel.Dock="Top"
+              Background="#FF9D3B91"
+              Padding="4">
+            <MenuItem Header="Действия"
+                      Style="{StaticResource TopActionMenu}">
+                <MenuItem Header="Рассчитать решение системы"
+                          Style="{StaticResource ActionMenuItem}"
+                          Click="Solve_Click"/>
+                <MenuItem Header="Очистить"
+                          Style="{StaticResource ActionMenuItem}"
+                          Click="Clear_Click"/>
+                <Separator/>
+                <MenuItem Header="Выход"
+                          Style="{StaticResource ActionMenuItem}"
+                          Click="Exit_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <Grid Margin="9">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="220"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Style="{StaticResource PanelBorder}"
+                    Margin="0,0,0,9">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="1.2*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="Способ заполнения"
+                                   Foreground="#FF35102F"
+                                   FontSize="15"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,5"/>
+
+                        <RadioButton x:Name="ManualRadio"
+                                     Content="Ручной ввод"
+                                     GroupName="InputMode"
+                                     Style="{StaticResource PinkRadio}"/>
+
+                        <RadioButton x:Name="RandomRadio"
+                                     Content="Случайная генерация"
+                                     GroupName="InputMode"
+                                     Style="{StaticResource PinkRadio}"/>
+
+                        <RadioButton x:Name="FileRadio"
+                                     Content="Загрузка из файла"
+                                     GroupName="InputMode"
+                                     Style="{StaticResource PinkRadio}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="8,0">
+                        <TextBlock Text="Размер квадратной матрицы n (от 2 до 50)"
+                                   Foreground="#FF35102F"
+                                   FontWeight="Bold"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,5"/>
+
+                        <TextBox x:Name="SizeBox"
+                                 Height="34"
+                                 Style="{StaticResource PinkTextBox}"/>
+
+                        <TextBlock Text="Диапазон случайных значений"
+                                   Foreground="#FF35102F"
+                                   FontWeight="Bold"
+                                   Margin="0,8,0,4"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Margin="0,0,5,0">
+                                <TextBlock Text="От:" Foreground="#FF35102F"/>
+                                <TextBox x:Name="MinRandomBox"
+                                         Height="32"
+                                         Style="{StaticResource PinkTextBox}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="До:" Foreground="#FF35102F"/>
+                                <TextBox x:Name="MaxRandomBox"
+                                         Height="32"
+                                         Style="{StaticResource PinkTextBox}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2"
+                                VerticalAlignment="Center"
+                                MinWidth="180">
+                        <Button Content="Создать матрицу"
+                                Click="CreateMatrix_Click"
+                                Style="{StaticResource PinkButton}"
+                                Margin="0,4"/>
+
+                        <Button Content="Сгенерировать"
+                                Click="RandomMatrix_Click"
+                                Style="{StaticResource PinkButton}"
+                                Margin="0,4"/>
+
+                        <Button Content="Загрузить из файла"
+                                Click="LoadFile_Click"
+                                Style="{StaticResource PinkButton}"
+                                Margin="0,4"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
+                    Style="{StaticResource PanelBorder}"
+                    Margin="0,0,0,9">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Text="Квадратная матрица"
+                               Foreground="#FF35102F"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               Margin="0,0,0,8"/>
+
+                    <DataGrid x:Name="MatrixGrid"
+                              Grid.Row="1"
+                              Style="{StaticResource PinkDataGrid}"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        Style="{StaticResource PanelBorder}"
+                        Margin="0,0,9,0">
+                    <StackPanel>
+                        <TextBlock Text="Методы решения системы"
+                                   Foreground="#FF35102F"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,7"/>
+
+                        <CheckBox x:Name="GaussCheck"
+                                  Content="Метод Гаусса"
+                                  Style="{StaticResource PinkCheck}"/>
+
+                        <CheckBox x:Name="JordanCheck"
+                                  Content="Метод Гаусса — Жордана"
+                                  Style="{StaticResource PinkCheck}"/>
+
+                        <CheckBox x:Name="CramerCheck"
+                                  Content="Метод Крамера"
+                                  Style="{StaticResource PinkCheck}"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1"
+                        Style="{StaticResource PanelBorder}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Text="Результаты вычислений"
+                                   Foreground="#FF35102F"
+                                   FontSize="16"
+                                   FontWeight="Bold"
+                                   Margin="0,0,0,8"/>
+
+                        <TextBox x:Name="ResultsBox"
+                                 Grid.Row="1"
+                                 Style="{StaticResource PinkTextBox}"
+                                 IsReadOnly="True"
+                                 TextWrapping="Wrap"
+                                 AcceptsReturn="True"
+                                 VerticalScrollBarVisibility="Auto"
+                                 HorizontalScrollBarVisibility="Auto"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
