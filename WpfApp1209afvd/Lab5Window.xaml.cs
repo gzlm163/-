@@ -472,7 +472,10 @@ namespace WpfApp1209afvd
                 optimalFound = outcome.OptimalFound;
                 hasResult = true;
 
-                string integralText = lastResult.ToString(
+                double factor = Math.Pow(10, requestedDecimalPlaces);
+                double truncatedResult = Math.Truncate(lastResult * factor) / factor;
+
+                string integralText = truncatedResult.ToString(
                     "F" + requestedDecimalPlaces,
                     CultureInfo.CurrentCulture);
 

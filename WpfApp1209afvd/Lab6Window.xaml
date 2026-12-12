@@ -315,9 +315,6 @@
                 <MenuItem Header="Вычислить"
                           Style="{StaticResource SubMenuItem}"
                           Click="ButtonPlot_Click"/>
-                <MenuItem Header="Сгенерировать точки"
-                          Style="{StaticResource SubMenuItem}"
-                          Click="ButtonGenerate_Click"/>
                 <Separator/>
                 <MenuItem Header="Очистить"
                           Style="{StaticResource SubMenuItem}"
@@ -558,14 +555,64 @@
                                    FontSize="15"
                                    Margin="0,0,0,8"/>
 
-                        <TextBox x:Name="ResultBox"
-                                 Grid.Row="1"
-                                 IsReadOnly="True"
-                                 TextWrapping="Wrap"
-                                 AcceptsReturn="True"
-                                 VerticalScrollBarVisibility="Auto"
-                                 Style="{StaticResource CustomTextBox}"
-                                 Text=""/>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                <TextBlock Text="Линейная"
+                                           Foreground="DarkBlue"
+                                           FontWeight="Bold"
+                                           Margin="2,0,2,4"/>
+
+                                <TextBox x:Name="LinearResultBox"
+                                         Height="100"
+                                         MinHeight="100"
+                                         MaxHeight="100"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         Background="#FCE4EC"
+                                         Foreground="DarkBlue"
+                                         BorderBrush="#D978A5"
+                                         BorderThickness="2"
+                                         Padding="6,2"
+                                         FontFamily="Segoe UI"
+                                         FontSize="13"
+                                         VerticalContentAlignment="Top"
+                                         Text=""/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="Квадратичная"
+                                           Foreground="DarkGreen"
+                                           FontWeight="Bold"
+                                           Margin="2,0,2,4"/>
+
+                                <TextBox x:Name="QuadraticResultBox"
+                                         Height="100"
+                                         MinHeight="100"
+                                         MaxHeight="100"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         Background="#FCE4EC"
+                                         Foreground="DarkGreen"
+                                         BorderBrush="#D978A5"
+                                         BorderThickness="2"
+                                         Padding="6,2"
+                                         FontFamily="Segoe UI"
+                                         FontSize="13"
+                                         VerticalContentAlignment="Top"
+                                         Text=""/>
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>

@@ -20,6 +20,7 @@ namespace WpfApp1209afvd
 
         private FitResult _linearResult;
         private FitResult _quadraticResult;
+        private double _predictionX = double.NaN;
 
         public Lab6Window()
         {
@@ -246,9 +247,9 @@ namespace WpfApp1209afvd
 
             _linearResult = null;
             _quadraticResult = null;
+            _predictionX = double.NaN;
 
             ClearResultsAndGraph();
-
         }
 
         private void ButtonPlot_Click(object sender, RoutedEventArgs e)
@@ -320,7 +321,25 @@ namespace WpfApp1209afvd
             _linearResult = null;
             _quadraticResult = null;
 
-            string resultText = "";
+            string linearText = "";
+            string quadraticText = "";
+
+            var orderedX = data
+                .Select(p => p.X)
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            _predictionX = double.NaN;
+
+            if (orderedX.Count >= 2)
+            {
+                double maxX = orderedX[orderedX.Count - 1];
+                double previousX = orderedX[orderedX.Count - 2];
+                _predictionX = maxX + (maxX - previousX);
+            }
+
+            double predictionX = _predictionX;
 
             if (LinearCheck.IsChecked == true)
             {
@@ -328,10 +347,16 @@ namespace WpfApp1209afvd
 
                 if (_linearResult != null)
                 {
-                    resultText += "y = " +
+                    double predictedY = _linearResult.Calculate(predictionX);
+
+                    linearText += "y = " +
                         _linearResult.A.ToString("F4") + "x " +
                         (_linearResult.B >= 0 ? "+ " : "- ") +
                         Math.Abs(_linearResult.B).ToString("F4") + "\n";
+
+                    linearText += "Точка прогноза:\n(" +
+                        predictionX.ToString("F4") + "; " +
+                        predictedY.ToString("F4") + ")";
                 }
             }
 
@@ -341,16 +366,23 @@ namespace WpfApp1209afvd
 
                 if (_quadraticResult != null)
                 {
-                    resultText += "y = " +
+                    double predictedY = _quadraticResult.Calculate(predictionX);
+
+                    quadraticText += "y = " +
                         _quadraticResult.A.ToString("F4") + "x² " +
                         (_quadraticResult.B >= 0 ? "+ " : "- ") +
                         Math.Abs(_quadraticResult.B).ToString("F4") + "x " +
                         (_quadraticResult.C >= 0 ? "+ " : "- ") +
-                        Math.Abs(_quadraticResult.C).ToString("F4");
+                        Math.Abs(_quadraticResult.C).ToString("F4") + "\n";
+
+                    quadraticText += "Точка прогноза:\n(" +
+                        predictionX.ToString("F4") + "; " +
+                        predictedY.ToString("F4") + ")";
                 }
             }
 
-            ResultBox.Text = resultText.Trim();
+            LinearResultBox.Text = linearText.Trim();
+            QuadraticResultBox.Text = quadraticText.Trim();
 
             DrawGraph(data);
         }
@@ -523,6 +555,12 @@ namespace WpfApp1209afvd
             double minY = data.Min(p => p.Y);
             double maxY = data.Max(p => p.Y);
 
+            if (!double.IsNaN(_predictionX) &&
+                !double.IsInfinity(_predictionX))
+            {
+                maxX = Math.Max(maxX, _predictionX);
+            }
+
             if (_linearResult != null)
             {
                 minY = Math.Min(minY, _linearResult.Calculate(minX));
@@ -540,6 +578,30 @@ namespace WpfApp1209afvd
 
                     minY = Math.Min(minY, y);
                     maxY = Math.Max(maxY, y);
+                }
+            }
+
+            if (!double.IsNaN(_predictionX) &&
+                !double.IsInfinity(_predictionX))
+            {
+                if (_linearResult != null)
+                {
+                    double predictedY = _linearResult.Calculate(_predictionX);
+                    if (!double.IsNaN(predictedY) && !double.IsInfinity(predictedY))
+                    {
+                        minY = Math.Min(minY, predictedY);
+                        maxY = Math.Max(maxY, predictedY);
+                    }
+                }
+
+                if (_quadraticResult != null)
+                {
+                    double predictedY = _quadraticResult.Calculate(_predictionX);
+                    if (!double.IsNaN(predictedY) && !double.IsInfinity(predictedY))
+                    {
+                        minY = Math.Min(minY, predictedY);
+                        maxY = Math.Max(maxY, predictedY);
+                    }
                 }
             }
 
@@ -628,6 +690,50 @@ namespace WpfApp1209afvd
 
                 PlotCanvas.Children.Add(point);
             }
+
+            if (_linearResult != null && !double.IsNaN(_predictionX))
+            {
+                double predictedY = _linearResult.Calculate(_predictionX);
+                if (!double.IsNaN(predictedY) && !double.IsInfinity(predictedY))
+                {
+                    DrawPredictionPoint(
+                        _predictionX, predictedY, mapX, mapY,
+                        Colors.DarkBlue);
+                }
+            }
+
+            if (_quadraticResult != null && !double.IsNaN(_predictionX))
+            {
+                double predictedY = _quadraticResult.Calculate(_predictionX);
+                if (!double.IsNaN(predictedY) && !double.IsInfinity(predictedY))
+                {
+                    DrawPredictionPoint(
+                        _predictionX, predictedY, mapX, mapY,
+                        Colors.DarkGreen);
+                }
+            }
+        }
+
+        private void DrawPredictionPoint(
+            double x,
+            double y,
+            Func<double, double> mapX,
+            Func<double, double> mapY,
+            Color color)
+        {
+            Ellipse point = new Ellipse
+            {
+                Width = 13,
+                Height = 13,
+                Fill = new SolidColorBrush(color),
+                Stroke = Brushes.Black,
+                StrokeThickness = 1.5
+            };
+
+            Canvas.SetLeft(point, mapX(x) - point.Width / 2);
+            Canvas.SetTop(point, mapY(y) - point.Height / 2);
+
+            PlotCanvas.Children.Add(point);
         }
 
         private void DrawGrid(
@@ -805,8 +911,11 @@ namespace WpfApp1209afvd
 
         private void ClearResultsAndGraph()
         {
-            if (ResultBox != null)
-                ResultBox.Clear();
+            if (LinearResultBox != null)
+                LinearResultBox.Clear();
+
+            if (QuadraticResultBox != null)
+                QuadraticResultBox.Clear();
 
             if (PlotCanvas != null)
                 PlotCanvas.Children.Clear();
