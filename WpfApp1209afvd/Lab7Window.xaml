@@ -291,6 +291,8 @@
             <Setter Property="CanUserResizeRows" Value="False"/>
             <Setter Property="CanUserAddRows" Value="False"/>
             <Setter Property="CanUserDeleteRows" Value="False"/>
+            <Setter Property="CanUserSortColumns" Value="False"/>
+            <Setter Property="CanUserReorderColumns" Value="False"/>
             <Setter Property="AutoGenerateColumns" Value="False"/>
             <Setter Property="FontSize" Value="14"/>
         </Style>
@@ -433,7 +435,7 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="Квадратная матрица"
+                    <TextBlock Text="Матрица"
                                Foreground="#FF35102F"
                                FontSize="16"
                                FontWeight="Bold"
@@ -444,6 +446,8 @@
                               Style="{StaticResource PinkDataGrid}"
                               CanUserAddRows="False"
                               CanUserDeleteRows="False"
+                              CanUserSortColumns="False"
+                              CanUserReorderColumns="False"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
                               ScrollViewer.VerticalScrollBarVisibility="Auto"/>
                 </Grid>
@@ -493,14 +497,85 @@
                                    FontWeight="Bold"
                                    Margin="0,0,0,8"/>
 
-                        <TextBox x:Name="ResultsBox"
-                                 Grid.Row="1"
-                                 Style="{StaticResource PinkTextBox}"
-                                 IsReadOnly="True"
-                                 TextWrapping="Wrap"
-                                 AcceptsReturn="True"
-                                 VerticalScrollBarVisibility="Auto"
-                                 HorizontalScrollBarVisibility="Auto"/>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid Grid.Column="0" Margin="0,0,5,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Метод Гаусса"
+                                           Foreground="#FF35102F"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBox x:Name="GaussResultBox"
+                                         Grid.Row="1"
+                                         Style="{StaticResource PinkTextBox}"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         VerticalContentAlignment="Top"
+                                         Padding="7"/>
+                            </Grid>
+
+                            <Grid Grid.Column="1" Margin="3,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Метод Гаусса — Жордана"
+                                           Foreground="#FF35102F"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBox x:Name="JordanResultBox"
+                                         Grid.Row="1"
+                                         Style="{StaticResource PinkTextBox}"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         VerticalContentAlignment="Top"
+                                         Padding="7"/>
+                            </Grid>
+
+                            <Grid Grid.Column="2" Margin="5,0,0,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Метод Крамера"
+                                           Foreground="#FF35102F"
+                                           FontWeight="Bold"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,5"/>
+
+                                <TextBox x:Name="CramerResultBox"
+                                         Grid.Row="1"
+                                         Style="{StaticResource PinkTextBox}"
+                                         IsReadOnly="True"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         VerticalScrollBarVisibility="Auto"
+                                         HorizontalScrollBarVisibility="Disabled"
+                                         VerticalContentAlignment="Top"
+                                         Padding="7"/>
+                            </Grid>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>
