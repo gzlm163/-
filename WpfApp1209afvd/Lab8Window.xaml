@@ -12,6 +12,15 @@
 
     <Window.Resources>
 
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}"
+                         Color="#FFFFDDE0"/>
+
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}"
+                         Color="#FF541D2A"/>
+
+        <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}"
+                         Color="#FFFFAEBB"/>
+
         <Style TargetType="{x:Type TextBox}">
             <Setter Property="Background" Value="#FFFFC3CC"/>
             <Setter Property="Foreground" Value="#FF541D2A"/>
@@ -20,9 +29,73 @@
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Padding" Value="7,5"/>
-            <Setter Property="Height" Value="36"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="MaxHeight" Value="90"/>
+            <Setter Property="Height" Value="Auto"/>
             <Setter Property="Margin" Value="0,4,0,12"/>
             <Setter Property="CaretBrush" Value="#FF541D2A"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="TextBoxBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          HorizontalScrollBarVisibility="Disabled"
+                                          VerticalScrollBarVisibility="Auto"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="TextBoxBorder"
+                                        Property="BorderBrush"
+                                        Value="#FF8E2638"/>
+                                <Setter TargetName="TextBoxBorder"
+                                        Property="Background"
+                                        Value="#FFFFDDE0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Background" Value="#FFFFAEBB"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="#FFFFAEBB">
+                            <Track x:Name="PART_Track"
+                                   Orientation="{TemplateBinding Orientation}"
+                                   IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border Background="#FFEB6D7B"
+                                                        BorderBrush="#FF8E2638"
+                                                        BorderThickness="1"
+                                                        CornerRadius="5"
+                                                        Margin="1"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style TargetType="{x:Type TextBlock}">
@@ -30,20 +103,134 @@
         </Style>
 
         <Style TargetType="{x:Type MenuItem}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Background" Value="#FFFFAEBB"/>
             <Setter Property="Foreground" Value="Black"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="BorderBrush" Value="#FF8E2638"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type MenuItem}">
+                        <Border x:Name="ItemBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="#FFFFDDE0"/>
+                                <Setter TargetName="ItemBorder"
+                                        Property="BorderBrush"
+                                        Value="#FF8E2638"/>
+                                <Setter Property="Foreground"
+                                        Value="#FF541D2A"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ItemBorder"
+                                        Property="Background"
+                                        Value="#FFFF8F9F"/>
+                                <Setter Property="Foreground"
+                                        Value="#FF541D2A"/>
+                            </Trigger>
+
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground"
+                                        Value="#FF9C7A80"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="MainMenuItemStyle"
                TargetType="{x:Type MenuItem}">
+            <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Background" Value="#FFEB6D7B"/>
             <Setter Property="Foreground" Value="Black"/>
             <Setter Property="FontWeight" Value="Bold"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="BorderBrush" Value="#FF8E2638"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type MenuItem}">
+                        <Grid SnapsToDevicePixels="True">
+
+                            <Border x:Name="HeaderBorder"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  TextElement.Foreground="{TemplateBinding Foreground}"/>
+                            </Border>
+
+                            <Popup x:Name="PART_Popup"
+                                   Placement="Bottom"
+                                   PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Fade">
+
+                                <Border Background="#FFFFAEBB"
+                                        BorderBrush="#FF8E2638"
+                                        BorderThickness="2"
+                                        CornerRadius="0,0,6,6"
+                                        Padding="2">
+
+                                    <ItemsPresenter
+                                        KeyboardNavigation.DirectionalNavigation="Cycle"
+                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+
+                                </Border>
+                            </Popup>
+
+                        </Grid>
+
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="HeaderBorder"
+                                        Property="Background"
+                                        Value="#FFFFDDE0"/>
+                                <Setter TargetName="HeaderBorder"
+                                        Property="BorderBrush"
+                                        Value="#FF8E2638"/>
+                                <Setter Property="Foreground"
+                                        Value="#FF541D2A"/>
+                            </Trigger>
+
+                            <Trigger Property="IsSubmenuOpen" Value="True">
+                                <Setter TargetName="HeaderBorder"
+                                        Property="Background"
+                                        Value="#FFFFDDE0"/>
+                                <Setter Property="Foreground"
+                                        Value="#FF541D2A"/>
+                            </Trigger>
+
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="HeaderBorder"
+                                        Property="Background"
+                                        Value="#FFFF8F9F"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
     </Window.Resources>
@@ -98,7 +285,8 @@
                     Padding="15"
                     Margin="0,0,12,0">
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
 
                     <StackPanel>
 
@@ -119,30 +307,20 @@
                                    FontWeight="Bold"
                                    Margin="0,5,0,10"/>
 
-                        <TextBlock Text="X₀:"
+                        <TextBlock Text="Начальное X₀:"
                                    FontWeight="Bold"/>
 
                         <TextBox x:Name="X0Box"/>
-
-                        <TextBlock Text="Y₀:"
-                                   FontWeight="Bold"/>
-
-                        <TextBox x:Name="Y0Box"/>
 
                         <TextBlock Text="Начальный шаг:"
                                    FontWeight="Bold"/>
 
                         <TextBox x:Name="StepBox"/>
 
-                        <TextBlock Text="Точность:"
+                        <TextBlock Text="Знаков после запятой:"
                                    FontWeight="Bold"/>
 
-                        <TextBox x:Name="ToleranceBox"/>
-
-                        <TextBlock Text="Максимум итераций:"
-                                   FontWeight="Bold"/>
-
-                        <TextBox x:Name="IterationsBox"/>
+                        <TextBox x:Name="PrecisionBox"/>
 
                         <Border Background="#FFEB6D7B"
                                 BorderBrush="#FF8E2638"
@@ -213,8 +391,8 @@
                         <helix:HelixViewport3D
                             x:Name="GraphViewport"
                             ZoomExtentsWhenLoaded="True"
-                            ShowCoordinateSystem="True"
-                            ShowViewCube="True"
+                            ShowCoordinateSystem="False"
+                            ShowViewCube="False"
                             IsRotationEnabled="True"
                             IsZoomEnabled="True"
                             IsPanEnabled="True">

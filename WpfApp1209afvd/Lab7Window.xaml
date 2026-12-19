@@ -56,6 +56,47 @@
             </Setter>
         </Style>
 
+        <Style x:Key="PinkResultScrollBar" TargetType="{x:Type ScrollBar}">
+            <Setter Property="Background" Value="#FFE6A6D8"/>
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track x:Name="PART_Track"
+                                   Orientation="{TemplateBinding Orientation}"
+                                   IsDirectionReversed="True">
+
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Opacity="0"
+                                                  IsTabStop="False"
+                                                  Command="{x:Static ScrollBar.PageUpCommand}"/>
+                                </Track.DecreaseRepeatButton>
+
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="{x:Type Thumb}">
+                                                <Border Background="#FFC83FAE"
+                                                        CornerRadius="5"
+                                                        Margin="2"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Opacity="0"
+                                                  IsTabStop="False"
+                                                  Command="{x:Static ScrollBar.PageDownCommand}"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="PinkButton" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="#FFF156D7"/>
             <Setter Property="Foreground" Value="Black"/>
@@ -449,7 +490,66 @@
                               CanUserSortColumns="False"
                               CanUserReorderColumns="False"
                               ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                              ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                              ScrollViewer.VerticalScrollBarVisibility="Auto">
+
+                        <DataGrid.Resources>
+                            <Style TargetType="{x:Type ScrollBar}">
+                                <Setter Property="Background" Value="#FFE6A6D8"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type ScrollBar}">
+                                            <Grid Background="{TemplateBinding Background}">
+                                                <Track x:Name="PART_Track"
+                                                       Orientation="{TemplateBinding Orientation}"
+                                                       IsDirectionReversed="True">
+
+                                                    <Track.DecreaseRepeatButton>
+                                                        <RepeatButton x:Name="DecreaseButton"
+                                                                      Opacity="0"
+                                                                      IsTabStop="False"
+                                                                      Command="{x:Static ScrollBar.PageUpCommand}"/>
+                                                    </Track.DecreaseRepeatButton>
+
+                                                    <Track.Thumb>
+                                                        <Thumb>
+                                                            <Thumb.Template>
+                                                                <ControlTemplate TargetType="{x:Type Thumb}">
+                                                                    <Border Background="#FFC83FAE"
+                                                                            CornerRadius="5"
+                                                                            Margin="2"/>
+                                                                </ControlTemplate>
+                                                            </Thumb.Template>
+                                                        </Thumb>
+                                                    </Track.Thumb>
+
+                                                    <Track.IncreaseRepeatButton>
+                                                        <RepeatButton x:Name="IncreaseButton"
+                                                                      Opacity="0"
+                                                                      IsTabStop="False"
+                                                                      Command="{x:Static ScrollBar.PageDownCommand}"/>
+                                                    </Track.IncreaseRepeatButton>
+                                                </Track>
+                                            </Grid>
+
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="Orientation" Value="Horizontal">
+                                                    <Setter TargetName="PART_Track"
+                                                            Property="IsDirectionReversed"
+                                                            Value="False"/>
+                                                    <Setter TargetName="DecreaseButton"
+                                                            Property="Command"
+                                                            Value="{x:Static ScrollBar.PageLeftCommand}"/>
+                                                    <Setter TargetName="IncreaseButton"
+                                                            Property="Command"
+                                                            Value="{x:Static ScrollBar.PageRightCommand}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </DataGrid.Resources>
+                    </DataGrid>
                 </Grid>
             </Border>
 
@@ -525,7 +625,12 @@
                                          VerticalScrollBarVisibility="Auto"
                                          HorizontalScrollBarVisibility="Disabled"
                                          VerticalContentAlignment="Top"
-                                         Padding="7"/>
+                                         Padding="7">
+                                    <TextBox.Resources>
+                                        <Style TargetType="{x:Type ScrollBar}"
+                                               BasedOn="{StaticResource PinkResultScrollBar}"/>
+                                    </TextBox.Resources>
+                                </TextBox>
                             </Grid>
 
                             <Grid Grid.Column="1" Margin="3,0">
@@ -549,7 +654,12 @@
                                          VerticalScrollBarVisibility="Auto"
                                          HorizontalScrollBarVisibility="Disabled"
                                          VerticalContentAlignment="Top"
-                                         Padding="7"/>
+                                         Padding="7">
+                                    <TextBox.Resources>
+                                        <Style TargetType="{x:Type ScrollBar}"
+                                               BasedOn="{StaticResource PinkResultScrollBar}"/>
+                                    </TextBox.Resources>
+                                </TextBox>
                             </Grid>
 
                             <Grid Grid.Column="2" Margin="5,0,0,0">
@@ -573,7 +683,12 @@
                                          VerticalScrollBarVisibility="Auto"
                                          HorizontalScrollBarVisibility="Disabled"
                                          VerticalContentAlignment="Top"
-                                         Padding="7"/>
+                                         Padding="7">
+                                    <TextBox.Resources>
+                                        <Style TargetType="{x:Type ScrollBar}"
+                                               BasedOn="{StaticResource PinkResultScrollBar}"/>
+                                    </TextBox.Resources>
+                                </TextBox>
                             </Grid>
                         </Grid>
                     </Grid>

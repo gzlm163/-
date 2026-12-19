@@ -1,5 +1,5 @@
-﻿
-using System;
+﻿using System;
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
@@ -12,9 +12,14 @@ namespace WpfApp1209afvd
     {
         private Func<double, double, double> function;
 
+        private const double CoordinateMin = -5;
+        private const double CoordinateMax = 5;
         private const double GraphMin = -5;
         private const double GraphMax = 5;
         private const int GraphSteps = 60;
+        private const int InitialYDivisions = 1000;
+        private const int MaxIterations = 1000000;
+        private const int MaxCalculationTime = 10000;
 
         private double minimumX = double.NaN;
         private double minimumY = double.NaN;
@@ -41,6 +46,11 @@ namespace WpfApp1209afvd
             try
             {
                 function = ExpressionParser.Compile(FunctionBox.Text);
+
+                minimumX = double.NaN;
+                minimumY = double.NaN;
+                minimumZ = double.NaN;
+
                 DrawGraph();
                 StatusText.Text = "График построен.";
             }
@@ -54,10 +64,8 @@ namespace WpfApp1209afvd
         {
             FunctionBox.Clear();
             X0Box.Clear();
-            Y0Box.Clear();
             StepBox.Clear();
-            ToleranceBox.Clear();
-            IterationsBox.Clear();
+            PrecisionBox.Clear();
 
             ResultText.Text = "Результат пока не рассчитан.";
             StatusText.Text = "";
@@ -93,86 +101,134 @@ namespace WpfApp1209afvd
                 function = ExpressionParser.Compile(FunctionBox.Text);
 
                 double x = ParseNumber(X0Box.Text);
-                double y = ParseNumber(Y0Box.Text);
                 double step = ParseNumber(StepBox.Text);
-                double tolerance = ParseNumber(ToleranceBox.Text);
 
-                int maxIterations;
+                int precision;
 
-                if (!int.TryParse(IterationsBox.Text, out maxIterations))
-                    throw new Exception("Введите правильное число итераций.");
-
-                if (step <= 0 || tolerance <= 0 || maxIterations <= 0)
+                if (!int.TryParse(PrecisionBox.Text.Trim(), out precision))
                     throw new Exception(
-                        "Шаг, точность и число итераций должны быть больше нуля.");
+                        "Введите целое количество знаков после запятой.");
 
+                if (precision < 0 || precision > 10)
+                    throw new Exception(
+                        "Количество знаков после запятой должно быть от 0 до 10.");
+
+                double tolerance = Math.Pow(10, -precision);
+
+                if (x < CoordinateMin || x > CoordinateMax)
+                    throw new Exception(
+                        "Начальная координата X должна быть от -5 до 5.");
+
+                if (step <= 0)
+                    throw new Exception("Начальный шаг должен быть больше нуля.");
+
+                Stopwatch stopwatch = Stopwatch.StartNew();
+
+                double y = FindInitialY(x);
                 double currentValue = SafeEvaluate(x, y);
 
                 if (double.IsInfinity(currentValue))
-                    throw new Exception("Функция не определена в начальной точке.");
+                    throw new Exception(
+                        "Функция не определена в начальной точке.");
+
+                double initialX = x;
+                double initialY = y;
 
                 int iteration = 0;
 
-                while (step > tolerance && iteration < maxIterations)
+                while (step > tolerance &&
+                       iteration < MaxIterations &&
+                       stopwatch.ElapsedMilliseconds < MaxCalculationTime)
                 {
                     iteration++;
+
                     bool improved = false;
 
-                    double leftX = SafeEvaluate(x - step, y);
-                    double rightX = SafeEvaluate(x + step, y);
+                    double leftX = x - step;
+                    double rightX = x + step;
 
-                    if (leftX < currentValue)
+                    double leftValue = leftX >= CoordinateMin
+                        ? SafeEvaluate(leftX, y)
+                        : double.PositiveInfinity;
+
+                    double rightValue = rightX <= CoordinateMax
+                        ? SafeEvaluate(rightX, y)
+                        : double.PositiveInfinity;
+
+                    if (leftValue < currentValue &&
+                        leftValue <= rightValue)
                     {
-                        x -= step;
-                        currentValue = leftX;
+                        x = leftX;
+                        currentValue = leftValue;
+                        improved = true;
+                    }
+                    else if (rightValue < currentValue)
+                    {
+                        x = rightX;
+                        currentValue = rightValue;
                         improved = true;
                     }
 
-                    if (rightX < currentValue)
+                    double lowerY = y - step;
+                    double upperY = y + step;
+
+                    double lowerValue = lowerY >= CoordinateMin
+                        ? SafeEvaluate(x, lowerY)
+                        : double.PositiveInfinity;
+
+                    double upperValue = upperY <= CoordinateMax
+                        ? SafeEvaluate(x, upperY)
+                        : double.PositiveInfinity;
+
+                    if (lowerValue < currentValue &&
+                        lowerValue <= upperValue)
                     {
-                        x += step;
-                        currentValue = rightX;
+                        y = lowerY;
+                        currentValue = lowerValue;
                         improved = true;
                     }
-
-                    double leftY = SafeEvaluate(x, y - step);
-                    double rightY = SafeEvaluate(x, y + step);
-
-                    if (leftY < currentValue)
+                    else if (upperValue < currentValue)
                     {
-                        y -= step;
-                        currentValue = leftY;
-                        improved = true;
-                    }
-
-                    if (rightY < currentValue)
-                    {
-                        y += step;
-                        currentValue = rightY;
+                        y = upperY;
+                        currentValue = upperValue;
                         improved = true;
                     }
 
                     if (!improved)
-                    {
                         step /= 2.0;
-                    }
                 }
+
+                stopwatch.Stop();
 
                 minimumX = x;
                 minimumY = y;
                 minimumZ = SafeEvaluate(x, y);
 
-                ResultText.Text =
-                    "Найденный минимум:\n\n" +
-                    "X = " + x.ToString("F6") + "\n" +
-                    "Y = " + y.ToString("F6") + "\n" +
-                    "Z = " + minimumZ.ToString("F6") + "\n\n" +
-                    "Итераций: " + iteration + "\n" +
-                    "Итоговый шаг: " + step.ToString("G6");
+                string format = "F" + precision;
 
-                StatusText.Text = step <= tolerance
-                    ? "Расчёт завершён."
-                    : "Достигнут лимит итераций.";
+                ResultText.Text =
+                    "Начальная точка:\n" +
+                    "X₀ = " + initialX.ToString(format) + "\n" +
+                    "Y₀ = " + initialY.ToString(format) + "\n\n" +
+                    "Найденный минимум:\n" +
+                    "X = " + minimumX.ToString(format) + "\n" +
+                    "Y = " + minimumY.ToString(format) + "\n" +
+                    "Z = " + minimumZ.ToString(format);
+
+                if (step <= tolerance)
+                {
+                    StatusText.Text = "Расчёт успешно завершён.";
+                }
+                else if (stopwatch.ElapsedMilliseconds >= MaxCalculationTime)
+                {
+                    StatusText.Text =
+                        "Превышено максимальное время расчёта (10 секунд).";
+                }
+                else
+                {
+                    StatusText.Text =
+                        "Превышено максимальное количество итераций.";
+                }
 
                 DrawGraph();
             }
@@ -180,6 +236,36 @@ namespace WpfApp1209afvd
             {
                 ShowError(ex.Message);
             }
+        }
+
+        private double FindInitialY(double x)
+        {
+            double bestY = double.NaN;
+            double bestValue = double.PositiveInfinity;
+
+            double searchStep =
+                (CoordinateMax - CoordinateMin) / InitialYDivisions;
+
+            for (int i = 0; i <= InitialYDivisions; i++)
+            {
+                double y = CoordinateMin + i * searchStep;
+                double value = SafeEvaluate(x, y);
+
+                if (value < bestValue)
+                {
+                    bestValue = value;
+                    bestY = y;
+                }
+            }
+
+            if (double.IsInfinity(bestValue) || double.IsNaN(bestY))
+            {
+                throw new Exception(
+                    "Не удалось подобрать начальное значение Y. " +
+                    "Проверьте функцию и начальный X.");
+            }
+
+            return bestY;
         }
 
         private double ParseNumber(string text)
@@ -194,7 +280,8 @@ namespace WpfApp1209afvd
                 CultureInfo.InvariantCulture,
                 out value))
             {
-                throw new Exception("Проверь правильность введённых чисел.");
+                throw new Exception(
+                    "Проверь правильность введённых чисел.");
             }
 
             if (double.IsNaN(value) || double.IsInfinity(value))
@@ -213,6 +300,52 @@ namespace WpfApp1209afvd
             return value;
         }
 
+        private Vector3D GetSurfaceNormal(
+            double x,
+            double y,
+            double zScale)
+        {
+            double h = 0.001;
+
+            double xLeft = Math.Max(GraphMin, x - h);
+            double xRight = Math.Min(GraphMax, x + h);
+
+            double yLeft = Math.Max(GraphMin, y - h);
+            double yRight = Math.Min(GraphMax, y + h);
+
+            double zXLeft = SafeEvaluate(xLeft, y);
+            double zXRight = SafeEvaluate(xRight, y);
+            double zYLeft = SafeEvaluate(x, yLeft);
+            double zYRight = SafeEvaluate(x, yRight);
+
+            if (double.IsInfinity(zXLeft) ||
+                double.IsInfinity(zXRight) ||
+                double.IsInfinity(zYLeft) ||
+                double.IsInfinity(zYRight))
+            {
+                return new Vector3D(0, 0, 1);
+            }
+
+            double dzdx =
+                (zXRight - zXLeft) / (xRight - xLeft) * zScale;
+
+            double dzdy =
+                (zYRight - zYLeft) / (yRight - yLeft) * zScale;
+
+            Vector3D normal = new Vector3D(
+                -dzdx,
+                -dzdy,
+                1);
+
+            if (normal.Length > 0)
+                normal.Normalize();
+
+            if (normal.Z < 0)
+                normal = -normal;
+
+            return normal;
+        }
+
         private void DrawGraph()
         {
             if (function == null)
@@ -228,6 +361,10 @@ namespace WpfApp1209afvd
 
             double zMin = double.PositiveInfinity;
             double zMax = double.NegativeInfinity;
+
+            double sampledMinZ = double.PositiveInfinity;
+            double sampledMinX = double.NaN;
+            double sampledMinY = double.NaN;
 
             for (int i = 0; i < count; i++)
             {
@@ -249,11 +386,19 @@ namespace WpfApp1209afvd
 
                     zMin = Math.Min(zMin, z);
                     zMax = Math.Max(zMax, z);
+
+                    if (z < sampledMinZ)
+                    {
+                        sampledMinZ = z;
+                        sampledMinX = x;
+                        sampledMinY = y;
+                    }
                 }
             }
 
             if (double.IsInfinity(zMin))
-                throw new Exception("Не удалось построить график функции.");
+                throw new Exception(
+                    "Не удалось построить график функции.");
 
             double zRange = zMax - zMin;
             double zCenter = (zMax + zMin) / 2.0;
@@ -293,7 +438,8 @@ namespace WpfApp1209afvd
                     int c = i * count + j + 1;
                     int d = (i + 1) * count + j + 1;
 
-                    if (valid[i, j] && valid[i + 1, j] &&
+                    if (valid[i, j] &&
+                        valid[i + 1, j] &&
                         valid[i, j + 1])
                     {
                         mesh.TriangleIndices.Add(a);
@@ -301,7 +447,8 @@ namespace WpfApp1209afvd
                         mesh.TriangleIndices.Add(c);
                     }
 
-                    if (valid[i + 1, j] && valid[i, j + 1] &&
+                    if (valid[i + 1, j] &&
+                        valid[i, j + 1] &&
                         valid[i + 1, j + 1])
                     {
                         mesh.TriangleIndices.Add(b);
@@ -312,7 +459,8 @@ namespace WpfApp1209afvd
             }
 
             if (mesh.TriangleIndices.Count == 0)
-                throw new Exception("Не удалось построить поверхность.");
+                throw new Exception(
+                    "Не удалось построить поверхность.");
 
             Vector3D[] normals = new Vector3D[mesh.Positions.Count];
 
@@ -343,52 +491,132 @@ namespace WpfApp1209afvd
                 mesh.Normals.Add(n);
             }
 
+            Color surfaceColor = Color.FromRgb(255, 132, 163);
+
+            MaterialGroup surfaceMaterial = new MaterialGroup();
+
+            surfaceMaterial.Children.Add(
+                new DiffuseMaterial(
+                    new SolidColorBrush(surfaceColor)));
+
+            surfaceMaterial.Children.Add(
+                new EmissiveMaterial(
+                    new SolidColorBrush(
+                        Color.FromArgb(145, 255, 105, 145))));
+
+            surfaceMaterial.Children.Add(
+                new SpecularMaterial(
+                    new SolidColorBrush(
+                        Color.FromArgb(85, 255, 255, 255)),
+                    30));
+
             GeometryModel3D surface = new GeometryModel3D
             {
                 Geometry = mesh,
-                Material = new DiffuseMaterial(
-                    new SolidColorBrush(Color.FromRgb(235, 109, 123))),
-                BackMaterial = new DiffuseMaterial(
-                    new SolidColorBrush(Color.FromRgb(235, 109, 123)))
+                Material = surfaceMaterial,
+                BackMaterial = surfaceMaterial
             };
 
             GraphViewport.Children.Add(
                 new ModelVisual3D { Content = surface });
 
+            double markerX;
+            double markerY;
+            double markerZ;
+
+            bool hasCalculatedMinimum =
+                !double.IsNaN(minimumX) &&
+                !double.IsNaN(minimumY) &&
+                !double.IsNaN(minimumZ) &&
+                !double.IsInfinity(minimumX) &&
+                !double.IsInfinity(minimumY) &&
+                !double.IsInfinity(minimumZ);
+
+            if (hasCalculatedMinimum)
+            {
+                markerX = minimumX;
+                markerY = minimumY;
+                markerZ = minimumZ;
+            }
+            else
+            {
+                markerX = sampledMinX;
+                markerY = sampledMinY;
+                markerZ = sampledMinZ;
+            }
+
+            double axisOriginX = GraphMin;
+            double axisOriginY = GraphMin;
+
+            if (!double.IsNaN(markerX) && !double.IsNaN(markerY))
+            {
+                axisOriginX =
+                    Math.Abs(markerX - GraphMin) >
+                    Math.Abs(markerX - GraphMax)
+                    ? GraphMin
+                    : GraphMax;
+
+                axisOriginY =
+                    Math.Abs(markerY - GraphMin) >
+                    Math.Abs(markerY - GraphMax)
+                    ? GraphMin
+                    : GraphMax;
+            }
+
+            double oppositeX =
+                axisOriginX == GraphMin ? GraphMax : GraphMin;
+
+            double oppositeY =
+                axisOriginY == GraphMin ? GraphMax : GraphMin;
+
             double bottomZ = (zMin - zCenter) * zScale - 1;
             double topZ = (zMax - zCenter) * zScale + 1;
 
             AddAxis(
-                new Point3D(GraphMin, GraphMin, bottomZ),
-                new Point3D(GraphMax, GraphMin, bottomZ),
-                Colors.Red,
+                new Point3D(axisOriginX, axisOriginY, bottomZ),
+                new Point3D(oppositeX, axisOriginY, bottomZ),
+                Color.FromRgb(194, 55, 98),
                 "X");
 
             AddAxis(
-                new Point3D(GraphMin, GraphMin, bottomZ),
-                new Point3D(GraphMin, GraphMax, bottomZ),
-                Colors.Green,
+                new Point3D(axisOriginX, axisOriginY, bottomZ),
+                new Point3D(axisOriginX, oppositeY, bottomZ),
+                Color.FromRgb(225, 83, 125),
                 "Y");
 
             AddAxis(
-                new Point3D(GraphMin, GraphMin, bottomZ),
-                new Point3D(GraphMin, GraphMin, topZ),
-                Colors.Blue,
+                new Point3D(axisOriginX, axisOriginY, bottomZ),
+                new Point3D(axisOriginX, axisOriginY, topZ),
+                Color.FromRgb(147, 42, 79),
                 "Z");
 
-            if (!double.IsNaN(minimumZ) &&
-                !double.IsInfinity(minimumZ))
+            if (!double.IsNaN(markerX) &&
+                !double.IsNaN(markerY) &&
+                !double.IsInfinity(markerZ))
             {
+                Point3D surfacePoint = new Point3D(
+                    markerX,
+                    markerY,
+                    (markerZ - zCenter) * zScale);
+
+                Vector3D normal = GetSurfaceNormal(
+                    markerX,
+                    markerY,
+                    zScale);
+
+                double markerRadius = 0.28;
+
+                Point3D markerCenter =
+                    surfacePoint + normal * (markerRadius * 0.9);
+
                 SphereVisual3D marker = new SphereVisual3D
                 {
-                    Center = new Point3D(
-                        minimumX,
-                        minimumY,
-                        (minimumZ - zCenter) * zScale),
-                    Radius = 0.16,
-                    Fill = Brushes.DarkRed,
-                    ThetaDiv = 20,
-                    PhiDiv = 20
+                    Center = markerCenter,
+                    Radius = markerRadius,
+                    Fill = new SolidColorBrush(
+                        Color.FromRgb(235, 0, 90)),
+                    ThetaDiv = 40,
+                    PhiDiv = 32
                 };
 
                 GraphViewport.Children.Add(marker);
@@ -407,15 +635,22 @@ namespace WpfApp1209afvd
             {
                 Points = new Point3DCollection { start, end },
                 Color = color,
-                Thickness = 3
+                Thickness = 2.5
             };
 
             GraphViewport.Children.Add(axis);
 
+            Vector3D direction = end - start;
+
+            if (direction.Length > 0)
+                direction.Normalize();
+
+            Point3D labelPosition = end + direction * 0.7;
+
             TextVisual3D text = new TextVisual3D
             {
                 Text = label,
-                Position = end,
+                Position = labelPosition,
                 Height = 0.5,
                 Foreground = new SolidColorBrush(color)
             };
@@ -439,7 +674,8 @@ namespace WpfApp1209afvd
                 .ToLowerInvariant();
         }
 
-        public static Func<double, double, double> Compile(string expression)
+        public static Func<double, double, double> Compile(
+            string expression)
         {
             if (string.IsNullOrWhiteSpace(expression))
                 throw new Exception("Введите функцию.");
@@ -455,7 +691,8 @@ namespace WpfApp1209afvd
                 double result = parser.ParseExpression();
 
                 if (parser.position != parser.expression.Length)
-                    throw new Exception("Ошибка в выражении функции.");
+                    throw new Exception(
+                        "Ошибка в выражении функции.");
 
                 return result;
             };
@@ -484,12 +721,22 @@ namespace WpfApp1209afvd
 
             while (true)
             {
-                if (Match('*'))
-                    value *= ParsePower();
-                else if (Match('/'))
+                if (Match('/'))
+                {
                     value /= ParsePower();
+                }
+                else if (position < expression.Length &&
+                         expression[position] == '*' &&
+                         !(position + 1 < expression.Length &&
+                           expression[position + 1] == '*'))
+                {
+                    position++;
+                    value *= ParsePower();
+                }
                 else
+                {
                     break;
+                }
             }
 
             return value;
@@ -499,7 +746,9 @@ namespace WpfApp1209afvd
         {
             double value = ParseUnary();
 
-            if (Match('^'))
+            if (Match("**"))
+                value = Math.Pow(value, ParsePower());
+            else if (Match('^'))
                 value = Math.Pow(value, ParsePower());
 
             return value;
@@ -523,7 +772,8 @@ namespace WpfApp1209afvd
                 double value = ParseExpression();
 
                 if (!Match(')'))
-                    throw new Exception("Не хватает закрывающей скобки.");
+                    throw new Exception(
+                        "Не хватает закрывающей скобки.");
 
                 return value;
             }
@@ -543,12 +793,14 @@ namespace WpfApp1209afvd
             if (name == "e") return Math.E;
 
             if (!Match('('))
-                throw new Exception("Неизвестная переменная или функция: " + name);
+                throw new Exception(
+                    "Неизвестная переменная или функция: " + name);
 
             double argument = ParseExpression();
 
             if (!Match(')'))
-                throw new Exception("Не хватает закрывающей скобки.");
+                throw new Exception(
+                    "Не хватает закрывающей скобки.");
 
             switch (name)
             {
@@ -561,7 +813,8 @@ namespace WpfApp1209afvd
                 case "ln": return Math.Log(argument);
                 case "log": return Math.Log10(argument);
                 default:
-                    throw new Exception("Неизвестная функция: " + name);
+                    throw new Exception(
+                        "Неизвестная функция: " + name);
             }
         }
 
@@ -601,9 +854,30 @@ namespace WpfApp1209afvd
             }
 
             if (start == position)
-                throw new Exception("Ошибка в математическом выражении.");
+                throw new Exception(
+                    "Ошибка в математическом выражении.");
 
             return expression.Substring(start, position - start);
+        }
+
+        private bool Match(string symbol)
+        {
+            if (position + symbol.Length > expression.Length)
+                return false;
+
+            if (string.Compare(
+                expression,
+                position,
+                symbol,
+                0,
+                symbol.Length,
+                StringComparison.Ordinal) == 0)
+            {
+                position += symbol.Length;
+                return true;
+            }
+
+            return false;
         }
 
         private bool Match(char symbol)

@@ -2,8 +2,8 @@
 using System.Data;
 using System.Diagnostics;
 using System.Globalization;
-using System.IO;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -115,50 +115,105 @@ namespace WpfApp1209afvd
         {
             OpenFileDialog dialog = new OpenFileDialog
             {
-                Title = "Загрузка матрицы и вектора правой части",
-                Filter = "Текстовые файлы (*.txt)|*.txt|Все файлы (*.*)|*.*"
+                Filter = "Файлы Excel (*.xlsx)|*.xlsx",
+                Title = "Выберите Excel-файл"
             };
-            if (dialog.ShowDialog() != true) return;
+
+            if (dialog.ShowDialog() != true)
+                return;
 
             try
             {
-                string content = File.ReadAllText(dialog.FileName);
-                string[] tokens = content.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
-                if (tokens.Length == 0 || !int.TryParse(tokens[0], out int n) || n < 2 || n > 50)
-                    throw new Exception("В файле указан некорректный размер матрицы.");
-
-                // Формат файла: n, затем n*n элементов матрицы по строкам, затем n элементов вектора b.
-                int requiredCount = 1 + n * n + n;
-                if (tokens.Length != requiredCount)
-                    throw new Exception("После размера матрицы должны идти n*n коэффициентов матрицы и n значений вектора b.");
-
-                double[,] values = new double[n, n];
-                double[] rightPart = new double[n];
-                int index = 1;
-                for (int i = 0; i < n; i++)
-                    for (int j = 0; j < n; j++)
-                    {
-                        if (!TryParseNumber(tokens[index++], out values[i, j]))
-                            throw new Exception("В файле обнаружено некорректное значение матрицы.");
-                    }
-                for (int i = 0; i < n; i++)
-                    if (!TryParseNumber(tokens[index++], out rightPart[i]))
-                        throw new Exception("В файле обнаружено некорректное значение вектора b.");
-
-                CreateTables(n);
-                SizeBox.Text = n.ToString();
-                for (int i = 0; i < n; i++)
+                using (var workbook = new ClosedXML.Excel.XLWorkbook(dialog.FileName))
                 {
-                    for (int j = 0; j < n; j++) matrixTable.Rows[i][j] = FormatNumber(values[i, j]);
-                    matrixTable.Rows[i]["B"] = FormatNumber(rightPart[i]);
+                    var worksheet = workbook.Worksheet(1);
+
+                    int lastRow = worksheet.LastRowUsed()?.RowNumber() ?? 0;
+                    int lastColumn = worksheet.LastColumnUsed()?.ColumnNumber() ?? 0;
+
+                    if (lastRow < 2)
+                        throw new Exception(
+                            "В Excel-файле должно быть не менее двух строк.");
+
+                    if (lastRow > 50)
+                        throw new Exception(
+                            "Размер матрицы не должен превышать 50.");
+
+                    int n = lastRow;
+
+                    if (lastColumn != n + 1)
+                    {
+                        throw new Exception(
+                            $"Для матрицы {n}x{n} необходимо ровно {n + 1} столбцов. " +
+                            $"Найдено столбцов: {lastColumn}.");
+                    }
+
+                    double[,] values = new double[n, n];
+                    double[] rightPart = new double[n];
+
+                    for (int i = 0; i < n; i++)
+                    {
+                        for (int j = 0; j < n; j++)
+                        {
+                            var cell = worksheet.Cell(i + 1, j + 1);
+
+                            if (cell.IsEmpty() ||
+                                !cell.TryGetValue<double>(out double value) ||
+                                double.IsNaN(value) ||
+                                double.IsInfinity(value))
+                            {
+                                throw new Exception(
+                                    $"Некорректное значение в ячейке {cell.Address}.");
+                            }
+
+                            values[i, j] = value;
+                        }
+                    }
+
+                    for (int i = 0; i < n; i++)
+                    {
+                        var bCell = worksheet.Cell(i + 1, n + 1);
+
+                        if (bCell.IsEmpty() ||
+                            !bCell.TryGetValue<double>(out double bValue) ||
+                            double.IsNaN(bValue) ||
+                            double.IsInfinity(bValue))
+                        {
+                            throw new Exception(
+                                $"Некорректное значение столбца b " +
+                                $"в ячейке {bCell.Address}.");
+                        }
+
+                        rightPart[i] = bValue;
+                    }
+
+                    CreateTables(n);
+
+                    for (int i = 0; i < n; i++)
+                    {
+                        for (int j = 0; j < n; j++)
+                        {
+                            matrixTable.Rows[i][$"C{j}"] =
+                                FormatNumber(values[i, j]);
+                        }
+
+                        matrixTable.Rows[i]["B"] =
+                            FormatNumber(rightPart[i]);
+                    }
+
+                    SizeBox.Text = n.ToString();
+                    FileRadio.IsChecked = true;
+
+                    ClearResults();
                 }
-                FileRadio.IsChecked = true;
-                ClearResults();
-                MessageBox.Show("Матрица и вектор b успешно загружены.", "Загрузка файла", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Ошибка загрузки", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    ex.Message,
+                    "Ошибка загрузки",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -191,7 +246,14 @@ namespace WpfApp1209afvd
             return parsed && !double.IsNaN(value) && !double.IsInfinity(value);
         }
 
-        private string FormatNumber(double value) { return value.ToString("G10", CultureInfo.InvariantCulture); }
+        private string FormatNumber(double value)
+        {
+            double truncatedValue = Math.Truncate(value * 1000) / 1000;
+
+            return truncatedValue.ToString(
+                "F3",
+                CultureInfo.InvariantCulture);
+        }
 
         private double[,] ReadMatrix()
         {
@@ -334,33 +396,61 @@ namespace WpfApp1209afvd
 
         private double Determinant(double[,] source)
         {
-            double[,] a = CopyMatrix(source);
-            int n = a.GetLength(0);
-            double scale = GetMatrixScale(a);
-            if (scale == 0) return 0;
-            double determinant = 1;
-            for (int k = 0; k < n; k++)
+            int n = source.GetLength(0);
+
+            if (n != source.GetLength(1))
+                throw new ArgumentException("Матрица для вычисления определителя должна быть квадратной.");
+
+            if (n == 1)
+                return source[0, 0];
+
+            if (n == 2)
+                return source[0, 0] * source[1, 1]
+                     - source[0, 1] * source[1, 0];
+
+            double determinant = 0;
+
+
+            for (int j = 0; j < n; j++)
             {
-                int pivotRow = FindPivotRow(a, k, k);
-                if (IsZeroPivot(a[pivotRow, k], scale)) return 0;
-                if (pivotRow != k)
-                {
-                    for (int j = 0; j < n; j++)
-                    {
-                        double temp = a[k, j]; a[k, j] = a[pivotRow, j]; a[pivotRow, j] = temp;
-                    }
-                    determinant = -determinant;
-                }
-                double pivot = a[k, k];
-                determinant *= pivot;
-                for (int i = k + 1; i < n; i++)
-                {
-                    double factor = a[i, k] / pivot;
-                    for (int j = k + 1; j < n; j++) a[i, j] -= factor * a[k, j];
-                    a[i, k] = 0;
-                }
+                if (source[0, j] == 0)
+                    continue;
+
+                double[,] minor = GetMinor(source, 0, j);
+                double sign = (j % 2 == 0) ? 1 : -1;
+
+                determinant += sign * source[0, j] * Determinant(minor);
             }
+
             return determinant;
+        }
+
+        private double[,] GetMinor(double[,] source, int excludedRow, int excludedColumn)
+        {
+            int n = source.GetLength(0);
+            double[,] minor = new double[n - 1, n - 1];
+            int minorRow = 0;
+
+            for (int i = 0; i < n; i++)
+            {
+                if (i == excludedRow)
+                    continue;
+
+                int minorColumn = 0;
+
+                for (int j = 0; j < n; j++)
+                {
+                    if (j == excludedColumn)
+                        continue;
+
+                    minor[minorRow, minorColumn] = source[i, j];
+                    minorColumn++;
+                }
+
+                minorRow++;
+            }
+
+            return minor;
         }
 
         private void VerifySolution(double[,] a, double[] b, double[] x)
@@ -380,8 +470,16 @@ namespace WpfApp1209afvd
         private string FormatSolution(double[] solution)
         {
             StringBuilder result = new StringBuilder();
+
             for (int i = 0; i < solution.Length; i++)
-                result.AppendLine("x" + (i + 1) + " = " + solution[i].ToString("G10", CultureInfo.CurrentCulture));
+            {
+                double truncatedValue = Math.Truncate(solution[i] * 1000) / 1000;
+
+                result.AppendLine(
+                    "x" + (i + 1) + " = " +
+                    truncatedValue.ToString("F3", CultureInfo.CurrentCulture));
+            }
+
             return result.ToString();
         }
 
@@ -404,34 +502,120 @@ namespace WpfApp1209afvd
             output.AppendLine("Время выполнения: " + stopwatch.Elapsed.TotalMilliseconds.ToString("F3") + " мс");
         }
 
-        private void Solve_Click(object sender, RoutedEventArgs e)
+        private async void Solve_Click(object sender, RoutedEventArgs e)
         {
             bool useGauss = GaussCheck.IsChecked == true;
             bool useJordan = JordanCheck.IsChecked == true;
             bool useCramer = CramerCheck.IsChecked == true;
+
             if (!useGauss && !useJordan && !useCramer)
             {
-                MessageBox.Show("Выберите хотя бы один метод решения.", "Методы не выбраны", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "Выберите хотя бы один метод решения.",
+                    "Методы не выбраны",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 return;
             }
+
+            Button solveButton = sender as Button;
+
             try
             {
                 double[,] a = ReadMatrix();
                 double[] b = CreateRightPart(a.GetLength(0));
+
                 ClearResults();
-                StringBuilder gaussOutput = new StringBuilder();
-                StringBuilder jordanOutput = new StringBuilder();
-                StringBuilder cramerOutput = new StringBuilder();
-                if (useGauss) RunMethod(gaussOutput, "Метод Гаусса", () => SolveGauss(a, b), a, b);
-                if (useJordan) RunMethod(jordanOutput, "Метод Гаусса — Жордана", () => SolveGaussJordan(a, b), a, b);
-                if (useCramer) RunMethod(cramerOutput, "Метод Крамера", () => SolveCramer(a, b), a, b);
-                GaussResultBox.Text = gaussOutput.ToString();
-                JordanResultBox.Text = jordanOutput.ToString();
-                CramerResultBox.Text = cramerOutput.ToString();
+
+                if (solveButton != null)
+                    solveButton.IsEnabled = false;
+
+                if (useGauss)
+                    GaussResultBox.Text = "Вычисление методом Гаусса...";
+
+                if (useJordan)
+                    JordanResultBox.Text = "Вычисление методом Гаусса — Жордана...";
+
+                if (useCramer)
+                    CramerResultBox.Text = "Выполняется классический метод Крамера. Это может занять продолжительное время...";
+
+                try
+                {
+                    Task gaussTask = Task.Run(() =>
+                    {
+                        if (!useGauss) return;
+
+                        StringBuilder output = new StringBuilder();
+
+                        RunMethod(
+                            output,
+                            "Метод Гаусса",
+                            () => SolveGauss(a, b),
+                            a,
+                            b);
+
+                        Dispatcher.Invoke(() =>
+                        {
+                            GaussResultBox.Text = output.ToString();
+                        });
+                    });
+
+                    Task jordanTask = Task.Run(() =>
+                    {
+                        if (!useJordan) return;
+
+                        StringBuilder output = new StringBuilder();
+
+                        RunMethod(
+                            output,
+                            "Метод Гаусса — Жордана",
+                            () => SolveGaussJordan(a, b),
+                            a,
+                            b);
+
+                        Dispatcher.Invoke(() =>
+                        {
+                            JordanResultBox.Text = output.ToString();
+                        });
+                    });
+
+                    Task cramerTask = Task.Run(() =>
+                    {
+                        if (!useCramer) return;
+
+                        StringBuilder output = new StringBuilder();
+
+                        RunMethod(
+                            output,
+                            "Метод Крамера",
+                            () => SolveCramer(a, b),
+                            a,
+                            b);
+
+                        Dispatcher.Invoke(() =>
+                        {
+                            CramerResultBox.Text = output.ToString();
+                        });
+                    });
+
+                    await Task.WhenAll(gaussTask, jordanTask, cramerTask);
+                }
+                finally
+                {
+                    if (solveButton != null)
+                        solveButton.IsEnabled = true;
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, "Ошибка вычислений", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    ex.Message,
+                    "Ошибка вычислений",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+
+                if (solveButton != null)
+                    solveButton.IsEnabled = true;
             }
         }
     }
